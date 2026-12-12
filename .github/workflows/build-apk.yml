@@ -18,7 +18,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Build debug APK
         run: |
-          unzip -q DiplomaticChess-Android.zip -d "$RUNNER_TEMP/android-project"
+          curl --fail --location --retry 3 'https://raw.githubusercontent.com/arash9675/Diplomatic-Chess/7f43c845fb188812ce5758ee21c0ddb7935740fb/DiplomaticChess-Android.zip' -o "$RUNNER_TEMP/DiplomaticChess-Android.zip"
+          unzip -q "$RUNNER_TEMP/DiplomaticChess-Android.zip" -d "$RUNNER_TEMP/android-project"
           cd "$RUNNER_TEMP/android-project/DiplomaticChess"
           ./gradlew --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
