@@ -1,0 +1,30 @@
+name: Build APK from project archive
+
+on:
+  push:
+    branches:
+      - copilot/android-project-apk-output
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build debug APK
+        run: |
+          curl --fail --location --retry 3 'https://raw.githubusercontent.com/arash9675/Diplomatic-Chess/7f43c845fb188812ce5758ee21c0ddb7935740fb/DiplomaticChess-Android.zip' -o "$RUNNER_TEMP/DiplomaticChess-Android.zip"
+          unzip -q "$RUNNER_TEMP/DiplomaticChess-Android.zip" -d "$RUNNER_TEMP/android-project"
+          cd "$RUNNER_TEMP/android-project/DiplomaticChess"
+          sed -i "/^dependencies {/i configurations.configureEach { resolutionStrategy.force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22', 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22' }" app/build.gradle
+          ./gradlew --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: diplomatic-chess-apk
+          path: ${{ runner.temp }}/android-project/DiplomaticChess/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
