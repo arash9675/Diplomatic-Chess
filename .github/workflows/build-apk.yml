@@ -22,6 +22,7 @@ jobs:
           unzip -q DiplomaticChess-Android.zip -d "$RUNNER_TEMP/android-project"
           cd "$RUNNER_TEMP/android-project/DiplomaticChess"
           sed -i "/^dependencies {/i configurations.configureEach { resolutionStrategy.force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22', 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22' }" app/build.gradle
+          chmod +x gradlew
           ./gradlew --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
         with:
